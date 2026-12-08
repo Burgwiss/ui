@@ -125,8 +125,6 @@
 
 .room-dark .room-notices {
     flex-shrink: 0;
-    max-height: 30%;
-    overflow-y: auto;
 }
 
 .room-dark .room-notices > * + * {
