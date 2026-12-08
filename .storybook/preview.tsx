@@ -2,6 +2,7 @@ import type { Decorator, Preview } from '@storybook/react-vite';
 import { useEffect, type ReactNode } from 'react';
 
 import './storybook.css';
+import './room-story.css';
 
 import { DirectionProvider } from '../src/lib/direction';
 

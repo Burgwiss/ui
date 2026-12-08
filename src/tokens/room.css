@@ -1,0 +1,559 @@
+/*
+  @burgwiss/ui — the dark meeting-room scheme ("Meet-calm dark").
+
+  Opt in by importing `@burgwiss/ui/room.css` and putting the class `room-dark`
+  on an ancestor (Burgmeet sets it on <html> while the room is mounted, so
+  portalled menus and tooltips match the stage). Everything below is scoped to
+  that class, so the light theme is untouched when it is absent.
+
+  Part 1: the tokens (`--room-*`) and the library tokens pointed at them.
+  Part 2: the layout of RoomShell, RoomHeader, RoomTile, RoomPanel and
+  SpeakingBars. Components read the tokens; none holds a literal colour.
+*/
+
+.room-dark {
+    /* Spec tokens, direction D1 "Meet-calm dark" (docs: live-hill-climb/mockups/FINAL/SPEC.md). Components read these, never a literal. */
+    --room-stage: #111318;
+    --room-surface: #1c1f26;
+    --room-surface-2: #252932;
+    --room-button: #2d323c;
+    --room-text: #e8eaed;
+    --room-muted: #a2a7b0;
+    --room-line: rgb(255 255 255 / 8%);
+    --room-accent: #8ab4f8;
+    --room-on-accent: #0b1d3a;
+    --room-accent-soft: rgb(138 180 248 / 25%);
+    --room-accent-ring: rgb(138 180 248 / 28%);
+    --room-notice: rgb(138 180 248 / 10%);
+    --room-notice-foreground: #c6d8fb;
+    --room-hand: #f6c453;
+    --room-on-hand: #1f1600;
+    --room-hand-soft: rgb(246 196 83 / 28%);
+    --room-rec: #f28b82;
+    --room-rec-foreground: #f6aea9;
+    --room-rec-bg: rgb(242 139 130 / 14%);
+    --room-rec-halo: rgb(242 139 130 / 25%);
+    --room-danger: #d93c3c;
+    --room-on-danger: #fff;
+    --room-pill: rgb(16 18 22 / 62%);
+    --room-pill-foreground: #fff;
+    --room-scrim: rgb(0 0 0 / 55%);
+    --room-tile-edge: rgb(255 255 255 / 4%);
+    --room-camera-off: #20242c;
+    --room-avatar: #3c4a63;
+    --room-avatar-foreground: #d7e3fc;
+    --room-dock: rgb(28 31 38 / 92%);
+    --room-dock-edge: rgb(255 255 255 / 6%);
+    --room-dock-shadow: 0 8px 32px rgb(0 0 0 / 45%);
+    --room-glass: rgb(16 18 22 / 55%);
+    --room-glass-hand: rgb(20 18 16 / 60%);
+    --room-pip-edge: rgb(255 255 255 / 35%);
+    --room-card-back: linear-gradient(160deg, #2b3446, #232a38);
+    /* Radii (spec) */
+    --room-radius-tile: 16px;
+    --room-radius-card: 16px;
+    --room-radius-row: 12px;
+    --room-radius-button: 16px;
+    --room-radius-dock-button: 24px;
+    --room-radius-dock: 28px;
+    --room-radius-preview: 24px;
+    --room-radius-pill: 12px;
+    --room-gap: 8px;
+    --room-page: 24px;
+    /* The @burgwiss/ui tokens, pointed at the spec so every kit part follows */
+    --background: var(--room-stage);
+    --foreground: var(--room-text);
+    --card: var(--room-surface);
+    --card-foreground: var(--room-text);
+    --popover: var(--room-surface-2);
+    --popover-foreground: var(--room-text);
+    --secondary: var(--room-button);
+    --secondary-foreground: var(--room-text);
+    --muted: var(--room-surface-2);
+    --muted-foreground: var(--room-muted);
+    --accent: var(--room-button);
+    --accent-foreground: var(--room-text);
+    --primary: var(--room-accent);
+    --primary-foreground: var(--room-on-accent);
+    --ring: var(--room-accent);
+    --border: var(--room-line);
+    --input: rgb(255 255 255 / 16%);
+    --destructive: var(--room-danger);
+    --destructive-foreground: var(--room-on-danger);
+    --warning: var(--room-hand);
+    --warning-foreground: var(--room-on-hand);
+    --brand-tint: var(--room-accent-soft);
+    --brand-tint-foreground: var(--room-accent);
+}
+
+/* ---------- Components ---------- */
+
+.room-dark .room-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    background: var(--room-stage);
+    color: var(--room-text);
+}
+
+.room-dark .room-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 16px;
+    padding: 0 var(--room-page) var(--room-page);
+}
+
+.room-dark .room-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    gap: var(--room-gap);
+}
+
+.room-dark .room-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.room-dark .room-notices {
+    flex-shrink: 0;
+    max-height: 30%;
+    overflow-y: auto;
+}
+
+.room-dark .room-notices > * + * {
+    margin-top: var(--room-gap);
+}
+
+.room-dark .room-overlay {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--room-gap);
+    width: min(24rem, calc(100% - 16px));
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    pointer-events: none;
+}
+
+.room-dark .room-overlay > * {
+    pointer-events: auto;
+}
+
+.room-dark .room-prompt {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+}
+.room-dark .room-chrome {
+    display: grid;
+    grid-template-rows: 1fr;
+    flex-shrink: 0;
+    transition:
+        grid-template-rows 200ms ease-out,
+        opacity 200ms ease-out;
+}
+
+.room-dark .room-chrome-inner {
+    min-height: 0;
+}
+
+.room-dark .room-chrome[data-hidden] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+.room-dark .room-chrome[data-hidden] > .room-chrome-inner {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-dark .room-chrome {
+        transition: none;
+    }
+}
+.room-dark .room-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+    padding: 0 var(--room-page);
+}
+
+.room-dark .room-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.room-dark .room-status {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.room-dark .room-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    color: var(--room-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.room-dark .room-meta time {
+    color: var(--room-text);
+    font-weight: 600;
+}
+
+.room-dark .room-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.room-dark .room-count > svg {
+    width: 16px;
+    height: 16px;
+}
+.room-dark .room-tile {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--room-radius-tile);
+    background: var(--room-surface);
+}
+
+.room-dark .room-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--room-tile-edge);
+    transition: box-shadow 150ms ease-out;
+}
+
+.room-dark .room-tile[data-speaking]::after {
+    box-shadow:
+        inset 0 0 0 3px var(--room-accent),
+        inset 0 0 0 6px var(--room-accent-ring);
+}
+
+.room-dark .room-tile[data-hand]::after {
+    box-shadow:
+        inset 0 0 0 3px var(--room-hand),
+        inset 0 0 0 6px var(--room-hand-soft);
+}
+
+.room-dark .room-tile-media {
+    position: absolute;
+    inset: 0;
+}
+
+.room-dark .room-tile-media > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.room-dark .room-tile-scrim {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 56px;
+    background: linear-gradient(to top, var(--room-scrim), transparent);
+}
+
+.room-dark .room-tile-off {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--room-camera-off);
+}
+
+.room-dark .room-tile-initials {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 999px;
+    background: var(--room-avatar);
+    color: var(--room-avatar-foreground);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+}
+
+.room-dark .room-tile-compact .room-tile-initials {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    line-height: 20px;
+}
+.room-dark .room-tile-pill {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - 16px);
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--room-radius-pill);
+    background: var(--room-pill);
+    color: var(--room-pill-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.room-dark .room-tile-pill > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    opacity: 0.9;
+}
+
+.room-dark .room-tile-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.room-dark .room-tile-name > b {
+    font-weight: 600;
+}
+
+.room-dark .room-tile-name > span {
+    font-weight: 400;
+    opacity: 0.85;
+}
+
+.room-dark .room-tile-compact .room-tile-pill {
+    height: 20px;
+    padding: 0 6px;
+}
+.room-dark .room-tile-hand {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px 0 6px;
+    border-radius: var(--room-radius-pill);
+    background: var(--room-hand);
+    color: var(--room-on-hand);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+}
+
+.room-dark .room-tile-hand > svg {
+    width: 14px;
+    height: 14px;
+}
+
+.room-dark .room-tile-reaction {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--room-pill);
+    font-size: 20px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+.room-dark .speaking-bars {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: -4px;
+    border-radius: 999px;
+    background: var(--room-accent);
+}
+
+.room-dark .speaking-bars > i {
+    display: block;
+    width: 2px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--room-on-accent);
+    transform-origin: center;
+    animation: speaking-bar 900ms ease-in-out infinite;
+}
+
+.room-dark .speaking-bars > i:nth-child(2) {
+    animation-delay: 150ms;
+}
+
+.room-dark .speaking-bars > i:nth-child(3) {
+    animation-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-dark .speaking-bars > i {
+        animation: none;
+    }
+    .room-dark .speaking-bars > i:nth-child(2) {
+        transform: scaleY(1.1);
+    }
+}
+.room-dark .room-panel-slot {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    height: min(75%, 40rem);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--room-line);
+    border-bottom: 0;
+    background: var(--room-surface);
+    box-shadow: var(--room-dock-shadow);
+    animation: room-panel-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 64rem) {
+    .room-dark .room-panel-slot {
+        position: static;
+        flex: none;
+        width: 360px;
+        height: auto;
+        border: 1px solid var(--room-tile-edge);
+        border-radius: var(--room-radius-card);
+        box-shadow: none;
+    }
+}
+
+.room-dark .room-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    outline: none;
+}
+
+.room-dark .room-panel-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--room-line);
+}
+
+.room-dark .room-panel-head-plain {
+    display: contents;
+}
+
+.room-dark .room-panel-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.room-dark .room-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.room-dark .room-panel-body-flush {
+    padding: 0;
+}
+
+.room-dark .room-panel-body-teacher {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .room-dark .room-panel-slot {
+        animation: none;
+    }
+}
+
+.room-dark .room-meta-small {
+    color: var(--room-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+.room-dark .room-tile[data-calm]::after {
+    box-shadow: inset 0 0 0 1px var(--room-tile-edge);
+}
+
+@media (max-width: 39.99rem) {
+    .room-dark .room-header {
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        min-height: 0;
+        padding: 12px 16px 8px;
+    }
+
+    .room-dark .room-title {
+        flex: 1 1 100%;
+    }
+
+    .room-dark .room-meta {
+        margin-inline-start: 0;
+        gap: 8px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .room-dark .room-meta .room-count {
+        display: none;
+    }
+
+    .room-dark .room-body {
+        padding: 0 8px 8px;
+    }
+}
