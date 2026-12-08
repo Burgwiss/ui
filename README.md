@@ -45,6 +45,9 @@ arrow keys read direction from it, not from the attribute.
 (e.g. `--primary`). That is the only way to theme — components never take colours.
 Dark mode is the `.dark` class on an ancestor.
 
+**Room scheme:** the dark meeting room (`RoomShell`, `RoomHeader`, `RoomTile`, `RoomPanel`) has its own tokens
+and layout in `@burgwiss/ui/room.css`; import it and put `room-dark` on an ancestor.
+
 ## Work on it
 
 ```bash
